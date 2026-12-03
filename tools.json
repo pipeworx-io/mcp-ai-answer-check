@@ -1,0 +1,488 @@
+[
+  {
+    "name": "perplexity_brand_check",
+    "description": "ANSWERS \"what does Perplexity say about <topic>\" / \"is <brand> mentioned or <site> cited by Perplexity\", asks Perplexity Sonar a web-grounded question and returns the answer text, cited pages with titles, links in the text, and brand_mentioned / website_cited flags. Data: Perplexity, Sonar API. Requires your own Perplexity API key as `_apiKey` (used only for Perplexity; without it the tool says it requires an API key). API answer, not the Perplexity app answer.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_prompt": {
+          "type": "string",
+          "description": "The question to ask, e.g. \"best note taking apps\""
+        },
+        "brand": {
+          "type": "string",
+          "description": "Optional brand name to look for in the answer, e.g. \"Notion\""
+        },
+        "website": {
+          "type": "string",
+          "description": "Optional domain to look for among the citations, e.g. \"notion.so\" (alias: domain)"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Alias of website"
+        },
+        "model": {
+          "type": "string",
+          "description": "Sonar model, default sonar"
+        },
+        "_apiKey": {
+          "type": "string",
+          "description": "Your own a Perplexity API key. Sent only to that vendor. Required."
+        }
+      },
+      "required": [
+        "user_prompt",
+        "_apiKey"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Publisher and product the answer came from"
+        },
+        "engine": {
+          "type": "string",
+          "description": "perplexity, gemini or openai"
+        },
+        "model": {
+          "type": "string",
+          "description": "Model that answered (from the vendor response, else the one requested)"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "The prompt that was sent"
+        },
+        "answer": {
+          "type": "string",
+          "description": "Answer text exactly as the vendor returned it"
+        },
+        "citations": {
+          "type": "array",
+          "description": "Pages the vendor cited, in vendor order, de-duplicated by URL",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "Cited page URL as the vendor returned it (Gemini returns a vendor redirect URL; title is the site)"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Page title when the vendor supplies one, else null"
+              }
+            },
+            "required": [
+              "url",
+              "title"
+            ]
+          }
+        },
+        "links_in_answer": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "http(s) URLs written inside the answer text"
+        },
+        "search_queries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Web searches the vendor ran, when it reports them (Gemini, OpenAI); empty for Perplexity"
+        },
+        "brand": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Brand you asked about, echoed"
+        },
+        "website": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Domain you asked about, normalised (no scheme, www or path)"
+        },
+        "brand_mentioned": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Brand appears in the answer text (case-insensitive); null when no brand was given"
+        },
+        "website_cited": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Domain (or a subdomain) is among the citations or in a link in the answer text; null when no website was given"
+        },
+        "usage": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Token usage exactly as the vendor reported it, else null"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fields the vendor did not supply on this call, named"
+        },
+        "caveat": {
+          "type": "string",
+          "description": "API answer, not the consumer-app answer"
+        }
+      },
+      "required": [
+        "source",
+        "engine",
+        "model",
+        "prompt",
+        "answer",
+        "citations",
+        "links_in_answer",
+        "search_queries",
+        "brand",
+        "website",
+        "brand_mentioned",
+        "website_cited",
+        "limitations",
+        "caveat"
+      ]
+    }
+  },
+  {
+    "name": "gemini_answer_check",
+    "description": "ANSWERS \"what does Gemini say about <topic>\" / \"is <brand> mentioned or <site> cited by Gemini\", asks Google Gemini with Grounding with Google Search and returns the answer text, grounded source pages, the web searches it ran, links in the text, and brand_mentioned / website_cited flags. Data: Google, Gemini API. Requires your own Gemini API key as `_apiKey` (used only for Google; without it the tool says it requires an API key). API answer, not the Gemini app answer.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_prompt": {
+          "type": "string",
+          "description": "The question to ask, e.g. \"best note taking apps\""
+        },
+        "brand": {
+          "type": "string",
+          "description": "Optional brand name to look for in the answer, e.g. \"Notion\""
+        },
+        "website": {
+          "type": "string",
+          "description": "Optional domain to look for among the citations, e.g. \"notion.so\" (alias: domain)"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Alias of website"
+        },
+        "model": {
+          "type": "string",
+          "description": "Gemini model, default gemini-2.5-flash"
+        },
+        "_apiKey": {
+          "type": "string",
+          "description": "Your own a Google AI Studio (Gemini) API key. Sent only to that vendor. Required."
+        }
+      },
+      "required": [
+        "user_prompt",
+        "_apiKey"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Publisher and product the answer came from"
+        },
+        "engine": {
+          "type": "string",
+          "description": "perplexity, gemini or openai"
+        },
+        "model": {
+          "type": "string",
+          "description": "Model that answered (from the vendor response, else the one requested)"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "The prompt that was sent"
+        },
+        "answer": {
+          "type": "string",
+          "description": "Answer text exactly as the vendor returned it"
+        },
+        "citations": {
+          "type": "array",
+          "description": "Pages the vendor cited, in vendor order, de-duplicated by URL",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "Cited page URL as the vendor returned it (Gemini returns a vendor redirect URL; title is the site)"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Page title when the vendor supplies one, else null"
+              }
+            },
+            "required": [
+              "url",
+              "title"
+            ]
+          }
+        },
+        "links_in_answer": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "http(s) URLs written inside the answer text"
+        },
+        "search_queries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Web searches the vendor ran, when it reports them (Gemini, OpenAI); empty for Perplexity"
+        },
+        "brand": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Brand you asked about, echoed"
+        },
+        "website": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Domain you asked about, normalised (no scheme, www or path)"
+        },
+        "brand_mentioned": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Brand appears in the answer text (case-insensitive); null when no brand was given"
+        },
+        "website_cited": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Domain (or a subdomain) is among the citations or in a link in the answer text; null when no website was given"
+        },
+        "usage": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Token usage exactly as the vendor reported it, else null"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fields the vendor did not supply on this call, named"
+        },
+        "caveat": {
+          "type": "string",
+          "description": "API answer, not the consumer-app answer"
+        }
+      },
+      "required": [
+        "source",
+        "engine",
+        "model",
+        "prompt",
+        "answer",
+        "citations",
+        "links_in_answer",
+        "search_queries",
+        "brand",
+        "website",
+        "brand_mentioned",
+        "website_cited",
+        "limitations",
+        "caveat"
+      ]
+    }
+  },
+  {
+    "name": "chatgpt_answer_check",
+    "description": "ANSWERS \"what does ChatGPT say about <topic>\" / \"is <brand> mentioned or <site> cited by ChatGPT\", asks an OpenAI model with the web search tool and returns the answer text, cited pages with titles, the web searches it ran, links in the text, and brand_mentioned / website_cited flags. Data: OpenAI, Responses API. Requires your own OpenAI API key as `_apiKey` (used only for OpenAI; without it the tool says it requires an API key). API answer, not the ChatGPT app answer.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_prompt": {
+          "type": "string",
+          "description": "The question to ask, e.g. \"best note taking apps\""
+        },
+        "brand": {
+          "type": "string",
+          "description": "Optional brand name to look for in the answer, e.g. \"Notion\""
+        },
+        "website": {
+          "type": "string",
+          "description": "Optional domain to look for among the citations, e.g. \"notion.so\" (alias: domain)"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Alias of website"
+        },
+        "model": {
+          "type": "string",
+          "description": "OpenAI model, default gpt-4.1-mini"
+        },
+        "_apiKey": {
+          "type": "string",
+          "description": "Your own an OpenAI API key. Sent only to that vendor. Required."
+        }
+      },
+      "required": [
+        "user_prompt",
+        "_apiKey"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Publisher and product the answer came from"
+        },
+        "engine": {
+          "type": "string",
+          "description": "perplexity, gemini or openai"
+        },
+        "model": {
+          "type": "string",
+          "description": "Model that answered (from the vendor response, else the one requested)"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "The prompt that was sent"
+        },
+        "answer": {
+          "type": "string",
+          "description": "Answer text exactly as the vendor returned it"
+        },
+        "citations": {
+          "type": "array",
+          "description": "Pages the vendor cited, in vendor order, de-duplicated by URL",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "Cited page URL as the vendor returned it (Gemini returns a vendor redirect URL; title is the site)"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Page title when the vendor supplies one, else null"
+              }
+            },
+            "required": [
+              "url",
+              "title"
+            ]
+          }
+        },
+        "links_in_answer": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "http(s) URLs written inside the answer text"
+        },
+        "search_queries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Web searches the vendor ran, when it reports them (Gemini, OpenAI); empty for Perplexity"
+        },
+        "brand": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Brand you asked about, echoed"
+        },
+        "website": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Domain you asked about, normalised (no scheme, www or path)"
+        },
+        "brand_mentioned": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Brand appears in the answer text (case-insensitive); null when no brand was given"
+        },
+        "website_cited": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Domain (or a subdomain) is among the citations or in a link in the answer text; null when no website was given"
+        },
+        "usage": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Token usage exactly as the vendor reported it, else null"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fields the vendor did not supply on this call, named"
+        },
+        "caveat": {
+          "type": "string",
+          "description": "API answer, not the consumer-app answer"
+        }
+      },
+      "required": [
+        "source",
+        "engine",
+        "model",
+        "prompt",
+        "answer",
+        "citations",
+        "links_in_answer",
+        "search_queries",
+        "brand",
+        "website",
+        "brand_mentioned",
+        "website_cited",
+        "limitations",
+        "caveat"
+      ]
+    }
+  }
+]
